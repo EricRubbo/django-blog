@@ -1,0 +1,24 @@
+# Arquivos do Django
+*.log
+*.pot
+*.pyc
+__pycache__/
+db.sqlite3
+media/
+
+# Ambiente virtual
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Arquivos estáticos coletados (não versionar os estáticos coletados)
+/static/

@@ -1,0 +1,82 @@
+{% extends "blog/base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+<article class="media content-section">
+    <div class="media-body">
+        <h2 class="article-title">{{ post.title }}</h2>
+        {% if post.image %}
+            <img src="{{ post.image.url }}" alt="{{ post.title }}" class="img-fluid mb-3">
+        {% endif %}
+        <p class="article-content">{{ post.content }}</p>
+        <div class="article-metadata">
+            <small class="text-muted">
+                Por {{ post.author.username }} em {{ post.created_at|date:"d F, Y" }}
+                {% if post.updated_at != post.created_at %}
+                    (Atualizado em {{ post.updated_at|date:"d F, Y" }})
+                {% endif %}
+            </small>
+            {% if user == post.author %}
+                <div class="mt-2">
+                    <a class="btn btn-secondary btn-sm" href="{% url 'post-update' post.id %}">Editar</a>
+                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal">Excluir</button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</article>
+
+<!-- Seção de Comentários -->
+<div class="content-section mt-4">
+    <h4>Comentários ({{ comments.count }})</h4>
+    
+    {% for comment in comments %}
+        <div class="media mb-3">
+            <div class="media-body">
+                <h6 class="mt-0">{{ comment.author.username }}</h6>
+                <p>{{ comment.content }}</p>
+                <small class="text-muted">{{ comment.created_at|date:"d F, Y" }}</small>
+            </div>
+        </div>
+        <hr>
+    {% empty %}
+        <p>Nenhum comentário ainda. Seja o primeiro a comentar!</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+        <h5 class="mt-4">Deixe um comentário</h5>
+        <form method="POST">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <div class="form-group mt-3">
+                <button class="btn btn-primary" type="submit">Comentar</button>
+            </div>
+        </form>
+    {% else %}
+        <div class="alert alert-info mt-4">
+            <a href="{% url 'login' %}">Faça login</a> para deixar um comentário.
+        </div>
+    {% endif %}
+</div>
+
+<!-- Modal de confirmação -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Confirmar Exclusão</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Tem certeza que deseja excluir o post "{{ post.title }}"? Esta ação não pode ser desfeita.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form action="{% url 'post-delete' post.id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Sim, Excluir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

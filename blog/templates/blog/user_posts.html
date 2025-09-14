@@ -1,0 +1,20 @@
+{% extends "blog/base.html" %}
+{% block content %}
+    <h1 class="mb-4">Meus Posts</h1>
+    {% for post in posts %}
+        <article class="media content-section">
+            <div class="media-body">
+                <h2><a class="article-title" href="{% url 'post-detail' post.slug %}">{{ post.title }}</a></h2>
+                <p class="article-content">{{ post.content|truncatewords:30 }}</p>
+                <div class="article-metadata">
+                    <small class="text-muted">Criado em {{ post.created_at|date:"d F, Y" }}</small>
+                    <span class="badge bg-{% if post.status == 'published' %}success{% else %}warning{% endif %}">
+                        {{ post.status }}
+                    </span>
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <p>Você ainda não criou nenhum post.</p>
+    {% endfor %}
+{% endblock content %}

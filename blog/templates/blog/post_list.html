@@ -1,0 +1,38 @@
+{% extends "blog/base.html" %}
+{% block content %}
+    <h1 class="mb-4">Posts</h1>
+    {% for post in posts %}
+        <article class="media content-section">
+            <div class="media-body">
+                <h2><a class="article-title" href="{% url 'post-detail' post.slug %}">{{ post.title }}</a></h2>
+                <p class="article-content">{{ post.content|truncatewords:30 }}</p>
+                <div class="article-metadata">
+                    <small class="text-muted">Por {{ post.author.username }} em {{ post.created_at|date:"d F, Y" }}</small>
+                    <span class="badge bg-secondary">{{ post.status }}</span>
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <p>Nenhum post encontrado.</p>
+    {% endfor %}
+    
+    {% if is_paginated %}
+        <div class="pagination">
+            <span class="step-links">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1">&laquo; primeira</a>
+                    <a href="?page={{ page_obj.previous_page_number }}">anterior</a>
+                {% endif %}
+
+                <span class="current">
+                    Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}.
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}">próxima</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}">última &raquo;</a>
+                {% endif %}
+            </span>
+        </div>
+    {% endif %}
+{% endblock content %}
